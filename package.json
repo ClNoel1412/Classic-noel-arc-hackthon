@@ -1,0 +1,17 @@
+{
+  "name": "agent-procurement",
+  "version": "1.0.0",
+  "description": "Autonomous vendor negotiation & procurement agent settling in USDC on Arc",
+  "type": "commonjs",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "@circle-fin/developer-controlled-wallets": "^2.0.0",
+    "express": "^4.19.2",
+    "dotenv": "^16.4.5",
+    "cors": "^2.8.5"
+  }
+}

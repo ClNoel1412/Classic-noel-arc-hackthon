@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Noel — Autonomous Procurement Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080b;
+    --panel: #131318;
+    --panel-hi: #1a1a21;
+    --panel-line: #23232b;
+    --blue: #4f7cff;
+    --blue-dim: #3457c9;
+    --violet: #8b6ff0;
+    --ink: #f2f1f6;
+    --ink-dim: #86859a;
+    --green: #4bcf8f;
+    --red: #ef6a63;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 700px 420px at 15% -8%, rgba(79,124,255,0.14), transparent),
+      radial-gradient(ellipse 700px 420px at 100% 0%, rgba(139,111,240,0.10), transparent),
+      var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--panel-line);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  header .brand-mark {
+    width: 56px;
+    height: 56px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--panel-line), 0 4px 20px rgba(79,124,255,0.15);
+  }
+  header .brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  header .heading-block { flex: 1; }
+  header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--violet);
+  }
+  header h1 {
+    margin: 6px 0 4px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: 14px;
+  }
+
+  /* Step progress */
+  .stepper {
+    max-width: 980px;
+    margin: 24px auto 0;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+  }
+  .stepper .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+  .stepper .dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--panel-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-dim);
+    background: var(--panel);
+    flex-shrink: 0;
+    transition: all 0.4s ease;
+  }
+  .stepper .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-dim);
+    white-space: nowrap;
+    transition: color 0.4s ease;
+  }
+  .stepper .line {
+    height: 1px;
+    flex: 1;
+    background: var(--panel-line);
+    margin: 0 4px;
+    transition: background 0.5s ease;
+  }
+  .stepper .step.active .dot,
+  .stepper .step.done .dot {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--blue), var(--violet));
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(79,124,255,0.14);
+  }
+  .stepper .step.active .label,
+  .stepper .step.done .label { color: var(--ink); }
+  .stepper .line.done { background: linear-gradient(90deg, var(--blue), var(--violet)); }
+
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 30px 40px 80px;
+    display: grid;
+    gap: 24px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    padding: 26px 28px;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rise 0.5s ease forwards;
+  }
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .panel h2 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel h2::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--violet));
+    display: inline-block;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 14px;
+    align-items: end;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+  input {
+    width: 100%;
+    background: #0a0a0d;
+    border: 1px solid var(--panel-line);
+    color: var(--ink);
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(79,124,255,0.15);
+  }
+
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--blue), var(--blue-dim));
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+  button:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 6px 20px rgba(79,124,255,0.35);
+    transform: translateY(-1px);
+  }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { background: var(--panel-line); color: var(--ink-dim); cursor: not-allowed; }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--panel-line);
+    color: var(--ink);
+  }
+  button.secondary:hover:not(:disabled) {
+    background: rgba(79,124,255,0.08);
+    border-color: var(--blue);
+    box-shadow: none;
+  }
+
+  .request-row { grid-column: 1 / -1; margin-top: 4px; display: flex; align-items: center; gap: 14px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td {
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  th {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  td.mono, th.mono { font-family: 'JetBrains Mono', monospace; }
+  tr { transition: background 0.2s ease; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  tr.winner td {
+    color: var(--ink);
+    font-weight: 700;
+    background: linear-gradient(90deg, rgba(79,124,255,0.10), transparent);
+  }
+  tr.winner td:first-child { border-radius: 8px 0 0 8px; }
+  tr.winner td:first-child::before { content: "● "; color: var(--blue); font-size: 10px; }
+
+  .reasoning {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: #0a0a0d;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 18px;
+    margin-top: 16px;
+    white-space: pre-wrap;
+  }
+
+  .settle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--panel-line);
+  }
+  .settle-row .amount {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .receipt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+  }
+  .receipt .row { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--panel-line); padding: 8px 0; }
+  .receipt .label { color: var(--ink-dim); font-family: 'Inter', sans-serif; font-weight: 500; }
+  .status-COMPLETE { color: var(--green); }
+  .status-FAILED, .status-CANCELLED { color: var(--red); }
+  .status-INITIATED, .status-PENDING { color: var(--blue); }
+
+  .hint { color: var(--ink-dim); font-size: 12px; }
+  .error {
+    color: var(--red);
+    font-size: 13px;
+    margin-top: 4px;
+    padding: 12px 16px;
+    background: rgba(239,106,99,0.08);
+    border: 1px solid rgba(239,106,99,0.3);
+    border-radius: 10px;
+  }
+  .empty { color: var(--ink-dim); font-size: 13px; font-style: italic; }
+
+  .spinner {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 6px;
+    vertical-align: -2px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel { animation: none; opacity: 1; transform: none; }
+    button, input, tr, .stepper .dot, .stepper .label, .stepper .line { transition: none; }
+  }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .stepper .label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-mark"><img src="logo.png" alt="Classic Noel logo" /></div>
+  <div class="heading-block">
+    <div class="eyebrow">Track 4 — Agentic Economy on Arc</div>
+    <h1>Classic Noel</h1>
+    <p>An agent that requests quotes, scores them, and settles the winning vendor in USDC on Arc testnet.</p>
+  </div>
+</header>
+
+<div class="stepper" id="stepper">
+  <div class="step active" data-step="1">
+    <div class="dot">1</div><div class="label">Request</div>
+  </div>
+  <div class="line" id="line1"></div>
+  <div class="step" data-step="2">
+    <div class="dot">2</div><div class="label">Quotes</div>
+  </div>
+  <div class="line" id="line2"></div>
+  <div class="step" data-step="3">
+    <div class="dot">3</div><div class="label">Decision</div>
+  </div>
+  <div class="line" id="line3"></div>
+  <div class="step" data-step="4">
+    <div class="dot">4</div><div class="label">Settlement</div>
+  </div>
+</div>
+
+<main>
+  <section class="panel" style="animation-delay:0s;">
+    <h2>01 — Procurement Request</h2>
+    <div class="form-grid">
+      <div>
+        <label for="itemName">Item</label>
+        <input id="itemName" type="text" value="Industrial packaging units" />
+      </div>
+      <div>
+        <label for="quantity">Quantity</label>
+        <input id="quantity" type="number" value="500" />
+      </div>
+      <div>
+        <label for="unitBudget">Target unit price ($)</label>
+        <input id="unitBudget" type="number" value="4.20" step="0.01" />
+      </div>
+      <div>
+        <label for="budget">Total budget cap ($, optional)</label>
+        <input id="budget" type="number" placeholder="e.g. 2300" />
+      </div>
+      <div class="request-row">
+        <button id="requestBtn">Request Quotes &amp; Decide</button>
+        <span class="hint" id="requestHint"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="quotesPanel" style="display:none;">
+    <h2>02 — Vendor Quotes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Vendor</th>
+          <th class="mono">Unit $</th>
+          <th class="mono">Total $</th>
+          <th class="mono">Delivery</th>
+          <th class="mono">Reliability</th>
+          <th class="mono">Score</th>
+        </tr>
+      </thead>
+      <tbody id="quotesBody"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" id="reasoningPanel" style="display:none;">
+    <h2>03 — Agent Reasoning</h2>
+    <div class="reasoning" id="reasoningText"></div>
+    <div class="settle-row">
+      <div>
+        <div class="hint">Settling with <span id="winnerName"></span></div>
+        <div class="amount" id="winnerAmount"></div>
+      </div>
+      <button id="settleBtn" class="secondary">Settle Payment on Arc →</button>
+    </div>
+  </section>
+
+  <section class="panel" id="receiptPanel" style="display:none;">
+    <h2>04 — Settlement Receipt</h2>
+    <div class="receipt" id="receiptBody"></div>
+  </section>
+
+  <div id="errorBox"></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
